@@ -35,6 +35,8 @@ If Chrome says *"Manifest file is missing or unreadable"*, you picked a folder t
 **Rebuilding the zip**
 `node extension/scripts/pack.mjs` writes `build/sopan-santun-v<version>.zip` — only the runtime files (plus `LICENSE` and the font's `OFL.txt`), with `manifest.json` at the root. That is the exact file attached to each GitHub release, ready to share or upload to the Chrome Web Store / Firefox Add-ons. The packed zip passes `npx web-ext lint` with 0 errors and 0 warnings. GitHub Actions (`.github/workflows/extension.yml`) runs the tests, the pack and web-ext lint on every push, and pushing a `v*` tag attaches the zip to that release.
 
+Store submission prep lives in [`../store/`](../store/README.md): copy-paste listing fields for Chrome Web Store and Firefox Add-ons, permission justifications, privacy-practices answers, reviewer notes, screenshot drafts and a logged-in QA checklist.
+
 ## Using it
 
 Click the toolbar icon to open the popup:

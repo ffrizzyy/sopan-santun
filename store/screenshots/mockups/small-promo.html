@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Small promo tile</title>
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 440px; height: 280px; overflow: hidden; }
+  body {
+    background: #fcf5e6;
+    color: #12101a;
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    padding: 34px 36px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 12px;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand img { width: 52px; height: 52px; display: block; }
+  h1 { font-size: 30px; font-weight: 400; line-height: 1.1; letter-spacing: -0.01em; }
+  p.tag { font-size: 17px; line-height: 1.35; }
+  p.sub { font-size: 13px; line-height: 1.45; color: #6d685c; }
+  .rule { height: 1px; background: #e4d9c0; margin: 4px 0 2px; }
+</style>
+</head>
+<body>
+  <div class="brand">
+    <img src="../../../extension/icons/icon128.png" alt="">
+    <h1>Sopan Santun</h1>
+  </div>
+  <div class="rule"></div>
+  <p class="tag">A font that stops you from cursing.</p>
+  <p class="sub">Renders and rewrites swears into polite words on 10 social sites — English &amp; Indonesian. Works locally, collects nothing.</p>
+</body>
+</html>
