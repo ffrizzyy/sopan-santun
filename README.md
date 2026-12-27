@@ -165,7 +165,7 @@ All three toggles live in the toolbar popup, with per-site switches.
 
 **Install (no build step):**
 
-1. Download the [latest release zip](https://github.com/ffrizzyy/sopan-sans/releases/latest) and unzip it — you get a folder with `manifest.json` directly inside.
+1. Download the [latest release zip](https://github.com/ffrizzyy/sopankan/releases/latest) and unzip it — you get a folder with `manifest.json` directly inside.
 2. **Chrome / Edge / Brave:** open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked** and pick that folder. Pin **Sopankan** to the toolbar.
 3. **Firefox (142+):** open `about:debugging#/runtime/this-firefox`, click **Load Temporary Add-on…** and pick the `manifest.json` inside that folder (temporary: Firefox removes it on restart).
 

@@ -16,7 +16,7 @@ Supported sites: **X / Twitter, Instagram, TikTok, YouTube, Facebook / Messenger
 
 No build step, no account, nothing to sign up for. Loading it takes about a minute.
 
-1. Download the [latest release zip](https://github.com/ffrizzyy/sopan-sans/releases/latest) and unzip it — you get a folder with `manifest.json` directly inside. (Or just use this repo's `extension/` folder; it is the same thing.)
+1. Download the [latest release zip](https://github.com/ffrizzyy/sopankan/releases/latest) and unzip it — you get a folder with `manifest.json` directly inside. (Or just use this repo's `extension/` folder; it is the same thing.)
 2. Pick your browser:
 
 **Chrome / Edge / Brave**
