@@ -88,6 +88,13 @@ test("x selectors match the current live DOM (no data-testid)", () => {
   assert.ok(new RegExp(`^(${x.sendLabels})$`, "i").test("Reply"));
 });
 
+test("reddit selectors match the current live DOM", () => {
+  const reddit = cfg.sites.reddit;
+  assert.ok(reddit.content.includes('shreddit-post [slot="text-body"]'), "post body");
+  assert.ok(reddit.content.includes('shreddit-comment [slot="comment"]'), "comment body (t1_<id>-comment-rtjson-content)");
+  assert.ok(!reddit.content.includes('shreddit-comment [id^="comment-content"]'), "old comment selector no longer matches");
+});
+
 test("manifest covers every config host and references existing files", () => {
   const cs = manifest.content_scripts[0];
   assert.equal(manifest.manifest_version, 3);
@@ -109,6 +116,40 @@ test("manifest covers every config host and references existing files", () => {
   }
   assert.equal(cs.js[0], "src/soften.js", "soften.js must load first");
   assert.equal(cs.js.at(-1), "src/content.js", "content.js must load last");
+
+  const gecko = manifest.browser_specific_settings.gecko;
+  assert.ok(gecko.id, "Firefox needs a stable add-on id");
+  assert.deepEqual(gecko.data_collection_permissions.required, ["none"], "AMO requires the data collection declaration");
+});
+
+test("pack.mjs builds a self-contained zip of the runtime files", async () => {
+  const { collectFiles, buildZip } = await import("../scripts/pack.mjs");
+  const files = collectFiles();
+  const names = files.map((f) => f.name);
+  assert.deepEqual(names, [...names].sort(), "entries are sorted");
+  for (const f of [
+    "manifest.json",
+    "src/config.js",
+    "src/content.js",
+    "src/overlay.css",
+    "src/soften.js",
+    "popup/popup.html",
+    "popup/popup.css",
+    "popup/popup.js",
+    "icons/logo-small.svg",
+    "fonts/SopanSans.woff2",
+    "fonts/OFL.txt",
+  ]) {
+    assert.ok(names.includes(f), `zip missing ${f}`);
+  }
+  assert.ok(!names.some((n) => /^(test|scripts|icons\/source)\//.test(n) || n === "README.md"), "zip should only ship runtime files");
+
+  const zip = buildZip(files, new Date(2026, 0, 1));
+  assert.equal(zip.readUInt32LE(0), 0x04034b50, "starts with a local file header");
+  const eocd = zip.subarray(zip.length - 22);
+  assert.equal(eocd.readUInt32LE(0), 0x06054b50, "ends with the end-of-central-directory record");
+  assert.equal(eocd.readUInt16LE(10), files.length, "entry count");
+  assert.equal(eocd.readUInt32LE(16) + eocd.readUInt32LE(12), zip.length - 22, "central directory size + offset line up");
 });
 
 test("icons come from the logo pack at the manifest sizes", () => {

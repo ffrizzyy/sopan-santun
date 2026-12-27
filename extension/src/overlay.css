@@ -109,8 +109,8 @@ html.sopankan-font[data-sopankan-site="facebook"] div[contenteditable="true"] * 
 
 html.sopankan-font[data-sopankan-site="reddit"] shreddit-post [slot="text-body"],
 html.sopankan-font[data-sopankan-site="reddit"] shreddit-post [slot="text-body"] *,
-html.sopankan-font[data-sopankan-site="reddit"] shreddit-comment [id^="comment-content"],
-html.sopankan-font[data-sopankan-site="reddit"] shreddit-comment [id^="comment-content"] *,
+html.sopankan-font[data-sopankan-site="reddit"] shreddit-comment [slot="comment"],
+html.sopankan-font[data-sopankan-site="reddit"] shreddit-comment [slot="comment"] *,
 html.sopankan-font[data-sopankan-site="reddit"] [data-testid="post-content"],
 html.sopankan-font[data-sopankan-site="reddit"] [data-testid="post-content"] *,
 html.sopankan-font[data-sopankan-site="reddit"] [data-testid="comment"],

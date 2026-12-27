@@ -115,7 +115,7 @@ globalThis.SOPANKAN_CONFIG = {
       hosts: ["reddit.com", "www.reddit.com", "old.reddit.com", "new.reddit.com"],
       content: [
         'shreddit-post [slot="text-body"]',
-        'shreddit-comment [id^="comment-content"]',
+        'shreddit-comment [slot="comment"]',
         '[data-testid="post-content"]',
         '[data-testid="comment"]',
         '[data-testid="comment-content"]',
