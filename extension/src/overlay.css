@@ -2,6 +2,12 @@
 
 @font-face { font-family: "Sopankan"; src: url("../fonts/SopanSans.woff2") format("woff2"); font-display: swap; }
 
+html.sopankan-font[data-sopankan-site="x"] article [lang][dir="auto"],
+html.sopankan-font[data-sopankan-site="x"] article [lang][dir="auto"] *,
+html.sopankan-font[data-sopankan-site="x"] main [dir="auto"],
+html.sopankan-font[data-sopankan-site="x"] main [dir="auto"] *,
+html.sopankan-font[data-sopankan-site="x"] [role="dialog"] [dir="auto"],
+html.sopankan-font[data-sopankan-site="x"] [role="dialog"] [dir="auto"] *,
 html.sopankan-font[data-sopankan-site="x"] [data-testid="tweetText"],
 html.sopankan-font[data-sopankan-site="x"] [data-testid="tweetText"] *,
 html.sopankan-font[data-sopankan-site="x"] [data-testid="UserDescription"],
@@ -10,8 +16,10 @@ html.sopankan-font[data-sopankan-site="x"] div[role="textbox"][contenteditable="
 html.sopankan-font[data-sopankan-site="x"] div[role="textbox"][contenteditable="true"] *,
 html.sopankan-font[data-sopankan-site="x"] [data-testid^="tweetTextarea_"][contenteditable="true"],
 html.sopankan-font[data-sopankan-site="x"] [data-testid^="tweetTextarea_"][contenteditable="true"] *,
-html.sopankan-font[data-sopankan-site="x"] [data-testid="dmComposerTextInput"],
-html.sopankan-font[data-sopankan-site="x"] [data-testid="dmComposerTextInput"] * {
+html.sopankan-font[data-sopankan-site="x"] [contenteditable="true"],
+html.sopankan-font[data-sopankan-site="x"] [contenteditable="true"] *,
+html.sopankan-font[data-sopankan-site="x"] textarea,
+html.sopankan-font[data-sopankan-site="x"] textarea * {
   font-family: "Sopankan", system-ui, sans-serif !important;
   font-feature-settings: "calt" 1 !important;
   font-variant-ligatures: common-ligatures !important;

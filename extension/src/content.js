@@ -38,62 +38,134 @@
 
   const feed = {
     observer: null,
-    records: new Map(), // Text node -> { orig, written }
+    records: new Map(), // Text node -> { orig, written, count }
     dirty: new Set(),
     timer: 0,
     pruneTimer: 0,
   };
+
+  function syncState() {
+    let words = 0;
+    for (const rec of feed.records.values()) words += rec.count || 0;
+    globalThis.__sopankanState = {
+      loaded: true,
+      active: isActive(),
+      rewriteFeed: !!settings.rewriteFeed,
+      words,
+    };
+  }
 
   function isSkippedText(node) {
     const parent = node.parentElement;
     return !parent || !!parent.closest(SKIP_SEL);
   }
 
-  // Returns { orig, soft } when this text node should be rewritten, else null.
-  function planRewrite(node) {
-    const cur = node.data;
-    const rec = feed.records.get(node);
-    if (rec && rec.written === cur) return null; // our own write, untouched since
-    if (cur.length < 3 || cur.length > 4000 || !/[A-Za-z]/.test(cur)) {
-      if (rec) feed.records.delete(node);
-      return null;
+  // Applies Sopan.find() hits (offsets into the container's combined text) back
+  // onto its text nodes. Hits that straddle two nodes are left alone.
+  function rewriteRanges(ranges, combined) {
+    if (combined.length < 3 || !/[A-Za-z]/.test(combined)) return;
+    const hits = Sopan.find(combined);
+    if (!hits.length) return;
+    let hi = 0;
+    for (const r of ranges) {
+      while (hi < hits.length && hits[hi].end <= r.start) hi++;
+      let out = "";
+      let last = r.start;
+      let count = 0;
+      for (let j = hi; j < hits.length && hits[j].start < r.end; j++) {
+        const h = hits[j];
+        if (h.start < r.start || h.end > r.end) continue;
+        out += combined.slice(last, h.start) + h.word;
+        last = h.end;
+        count++;
+      }
+      if (!count) continue;
+      out += combined.slice(last, r.end);
+      const cur = r.node.data;
+      if (out === cur) continue;
+      r.node.data = out;
+      feed.records.set(r.node, { orig: cur, written: out, count });
     }
-    const soft = Sopan.soften(cur);
-    if (soft === cur) {
-      if (rec) feed.records.delete(node);
-      return null;
-    }
-    return { orig: cur, soft };
+    syncState();
   }
 
-  function rewriteTextNode(node) {
-    if (!node.isConnected || isSkippedText(node)) return;
-    const plan = planRewrite(node);
-    if (!plan) return;
-    node.data = plan.soft;
-    feed.records.set(node, { orig: plan.orig, written: plan.soft });
+  const INLINE_DISPLAY = new Set(["inline", "inline-block", "inline-flex", "inline-grid", "inline-table", "contents"]);
+
+  // The nearest non-inline ancestor inside the container (paragraphs, list items...).
+  function blockOf(node, container) {
+    let el = node.parentElement;
+    while (el && el !== container) {
+      if (!INLINE_DISPLAY.has(getComputedStyle(el).display)) return el;
+      el = el.parentElement;
+    }
+    return null;
   }
 
-  function rewriteSubtree(el) {
-    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+  function hasBrBetween(a, b) {
+    try {
+      const range = document.createRange();
+      range.setStartAfter(a);
+      range.setEndBefore(b);
+      return !!range.cloneContents().querySelector("br");
+    } catch {
+      return false;
+    }
+  }
+
+  // Rewrites one user-content container. The container's whole text is softened
+  // together (so context words like "makan babi" still count even when a site
+  // splits the text across spans), then the result is written back per node.
+  function rewriteContainer(container) {
+    if (!container || !container.isConnected) return;
+    const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT);
     const nodes = [];
-    while (walker.nextNode()) nodes.push(walker.currentNode);
-    for (const n of nodes) rewriteTextNode(n);
+    let total = 0;
+    while (walker.nextNode()) {
+      const n = walker.currentNode;
+      if (!n.data || isSkippedText(n)) continue;
+      nodes.push(n);
+      total += n.data.length;
+    }
+    if (!nodes.length) return;
+    if (total > 8000) {
+      for (const n of nodes) {
+        const rec = feed.records.get(n);
+        if (rec && rec.written === n.data) continue;
+        rewriteRanges([{ node: n, start: 0, end: n.data.length }], n.data);
+      }
+      return;
+    }
+    const ranges = [];
+    let combined = "";
+    let prev = null;
+    let prevBlock;
+    for (const node of nodes) {
+      const block = blockOf(node, container);
+      if (prev && (block !== prevBlock || hasBrBetween(prev, node))) combined += "\n";
+      const start = combined.length;
+      combined += node.data;
+      ranges.push({ node, start, end: combined.length });
+      prev = node;
+      prevBlock = block;
+    }
+    rewriteRanges(ranges, combined);
   }
 
   // Rewrites everything inside `el` that sits in a user-content container.
   function processRoot(el) {
     if (el.nodeType === 3) {
       const parent = el.parentElement;
-      if (parent && parent.closest(CONTENT_SEL)) rewriteTextNode(el);
+      const container = parent && parent.closest(CONTENT_SEL);
+      if (container) rewriteContainer(container);
       return;
     }
     if (el.nodeType !== 1 || !el.isConnected) return;
-    if (el.closest(CONTENT_SEL)) {
-      rewriteSubtree(el);
+    const container = el.closest(CONTENT_SEL);
+    if (container) {
+      rewriteContainer(container);
       return;
     }
-    for (const container of el.querySelectorAll(CONTENT_SEL)) rewriteSubtree(container);
+    for (const c of el.querySelectorAll(CONTENT_SEL)) rewriteContainer(c);
   }
 
   function onMutations(mutations) {
@@ -125,16 +197,21 @@
   }
 
   function pruneRecords() {
+    let pruned = false;
     for (const node of feed.records.keys()) {
-      if (!node.isConnected) feed.records.delete(node);
+      if (!node.isConnected) {
+        feed.records.delete(node);
+        pruned = true;
+      }
     }
+    if (pruned) syncState();
   }
 
   function startFeed() {
     if (feed.observer) return;
     feed.observer = new MutationObserver(onMutations);
     feed.observer.observe(document.body || ROOT, { childList: true, subtree: true, characterData: true });
-    for (const container of document.querySelectorAll(CONTENT_SEL)) rewriteSubtree(container);
+    for (const container of document.querySelectorAll(CONTENT_SEL)) rewriteContainer(container);
     feed.pruneTimer = setInterval(pruneRecords, 60000);
   }
 
@@ -152,6 +229,7 @@
       if (node.isConnected && node.data === rec.written) node.data = rec.orig;
     }
     feed.records.clear();
+    syncState();
   }
 
   // ---------- 3. Send rewrite ----------
@@ -340,7 +418,10 @@
     applyOverlay();
     if (isActive() && settings.rewriteFeed) startFeed();
     else stopFeed();
+    syncState();
   }
+
+  syncState();
 
   try {
     ext.storage.sync.get(DEFAULTS, (got) => {

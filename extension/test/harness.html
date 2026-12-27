@@ -11,7 +11,8 @@
   * { box-sizing: border-box; }
   ::selection { background: var(--pick); }
   body { margin: 0 auto; max-width: 640px; padding: 24px 24px 80px; background: var(--paper); color: var(--ink); font: 17px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; -webkit-font-smoothing: antialiased; }
-  h1 { font-size: 17px; font-weight: 400; line-height: 1.3; }
+  h1 { font-size: 17px; font-weight: 400; line-height: 1.3; display: flex; align-items: center; gap: 9px; }
+  h1 img { width: 30px; height: 30px; display: block; }
   h2 { font-size: 17px; font-weight: 400; margin: 48px 0 0; }
   h2 .soft { color: var(--soft); font-size: 13px; margin-left: 6px; }
   #status { color: var(--soft); font-size: 12px; margin: 2px 0 0; }
@@ -54,7 +55,7 @@
 </style>
 </head>
 <body>
-<h1>Sopankan</h1>
+<h1><img src="../icons/logo-small.svg" alt="">Sopankan</h1>
 <p id="status">booting…</p>
 
 <div class="toolbar" aria-label="Simulated popup settings">
@@ -69,30 +70,35 @@
 <section class="timeline" id="feed">
   <article class="tweet">
     <div class="who">@rude_person</div>
-    <div class="tweet-text" data-testid="tweetText">wkwk ah anjing lu</div>
+    <div class="tweet-text" lang="in" dir="auto"><span class="max-w-full">wkwk ah anjing lu</span></div>
     <div class="meta">2:14 PM · 1.2K views</div>
   </article>
   <article class="tweet">
     <div class="who">@hungry</div>
-    <div class="tweet-text" data-testid="tweetText">lu mau makan babi</div>
+    <div class="tweet-text" lang="in" dir="auto"><span class="max-w-full">lu mau makan </span><span>babi</span></div>
     <div class="meta">2:15 PM · 88 views</div>
   </article>
   <article class="tweet">
     <div class="who">@angry</div>
-    <div class="tweet-text" data-testid="tweetText">gue marah banget. ah anjing lu</div>
+    <div class="tweet-text" lang="in" dir="auto"><span class="max-w-full">gue marah banget. ah anjing lu</span></div>
     <div class="meta">2:16 PM · 40 views</div>
   </article>
   <article class="tweet">
     <div class="who">@english</div>
-    <div class="tweet-text" data-testid="tweetText">this shit is annoying</div>
+    <div class="tweet-text" lang="en" dir="auto"><span class="max-w-full">this </span><span>shit</span><span> is annoying</span></div>
     <div class="meta">2:17 PM · 9 views</div>
+  </article>
+  <article class="tweet">
+    <div class="who">@multiline</div>
+    <div class="tweet-text" lang="in" dir="auto">wkwk ah anjing lu<br>lu mau makan babi</div>
+    <div class="meta">2:18 PM · 7 views</div>
   </article>
 </section>
 
 <h2>Composer</h2>
 <section class="composer">
-  <div class="box" role="textbox" contenteditable="true" data-testid="tweetTextarea_0" data-placeholder="what the fuck" aria-label="Post text"></div>
-  <button class="post-btn" data-testid="tweetButtonInline" type="button">Post</button>
+  <div class="box" role="textbox" contenteditable="true" data-placeholder="what the fuck" aria-label="Post text"></div>
+  <button class="post-btn" type="button">Post</button>
 </section>
 <ul id="sent" aria-label="Sent posts"></ul>
 
@@ -144,7 +150,7 @@ document.querySelectorAll("[data-setting]").forEach((box) => {
 
 <script>
 // ---- Fake X behaviour: send handlers run in the bubble phase, after the extension's capture handlers ----
-const composer = document.querySelector('[data-testid="tweetTextarea_0"]');
+const composer = document.querySelector(".box");
 const sent = document.getElementById("sent");
 function sendTweet() {
   const text = composer.innerText.trim();
@@ -154,7 +160,7 @@ function sendTweet() {
   sent.append(li);
   composer.textContent = "";
 }
-document.querySelector('[data-testid="tweetButtonInline"]').addEventListener("click", sendTweet);
+document.querySelector(".post-btn").addEventListener("click", sendTweet);
 composer.addEventListener("keydown", (e) => {
   if (e.key === "Enter" && !e.shiftKey) {
     e.preventDefault();
@@ -177,7 +183,7 @@ form.addEventListener("submit", (e) => {
 // ---- Status ----
 window.addEventListener("load", () => {
   document.fonts.ready.then(() => {
-    const tweet = document.querySelector('[data-testid="tweetText"]');
+    const tweet = document.querySelector(".tweet-text");
     const loaded = document.fonts.check('16px "Sopankan"');
     const applied = getComputedStyle(tweet).fontFamily.includes("Sopankan");
     document.getElementById("status").textContent =

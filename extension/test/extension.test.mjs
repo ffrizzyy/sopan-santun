@@ -78,6 +78,16 @@ test("config detects every supported site", () => {
   }
 });
 
+test("x selectors match the current live DOM (no data-testid)", () => {
+  const x = cfg.sites.x;
+  assert.ok(x.content.includes('article [lang][dir="auto"]'), "tweet text");
+  assert.ok(x.content.includes('main [dir="auto"]'), "bios and names");
+  assert.ok(x.composers.some((s) => s.includes('contenteditable="true"')), "composer");
+  assert.ok(new RegExp(`^(${x.sendLabels})$`, "i").test("Post"));
+  assert.ok(new RegExp(`^(${x.sendLabels})$`, "i").test("Post text"));
+  assert.ok(new RegExp(`^(${x.sendLabels})$`, "i").test("Reply"));
+});
+
 test("manifest covers every config host and references existing files", () => {
   const cs = manifest.content_scripts[0];
   assert.equal(manifest.manifest_version, 3);
@@ -99,6 +109,21 @@ test("manifest covers every config host and references existing files", () => {
   }
   assert.equal(cs.js[0], "src/soften.js", "soften.js must load first");
   assert.equal(cs.js.at(-1), "src/content.js", "content.js must load last");
+});
+
+test("icons come from the logo pack at the manifest sizes", () => {
+  const dims = (file) => {
+    const buf = readFileSync(join(EXT, file));
+    return [buf.readUInt32BE(16), buf.readUInt32BE(20)];
+  };
+  for (const [size, file] of Object.entries(manifest.icons)) {
+    assert.deepEqual(dims(file), [Number(size), Number(size)], file);
+  }
+  for (const f of ["icons/logo-small.svg", "icons/source/logo-small.png", "icons/source/logo-primary.png", "icons/source/OFL.txt"]) {
+    assert.ok(existsSync(join(EXT, f)), `missing ${f}`);
+  }
+  assert.ok(read("popup/popup.html").includes('src="../icons/logo-small.svg"'), "popup header shows the logo mark");
+  assert.ok(read("test/harness.html").includes('src="../icons/logo-small.svg"'), "harness header shows the logo mark");
 });
 
 test("overlay.css has a rule block for each site and the font face", () => {

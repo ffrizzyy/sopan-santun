@@ -24,6 +24,8 @@
   const $ = (id) => document.getElementById(id);
   let settings = { ...DEFAULTS, disabledSites: {} };
   let currentSite = null;
+  let tabId = null;
+  let tabState = null;
 
   function render() {
     $("enabled").checked = !!settings.enabled;
@@ -39,6 +41,7 @@
     if (!currentSite) line.textContent = "Not on a supported site";
     else if (!settings.enabled) line.textContent = `Off · ${currentSite.name}`;
     else if (settings.disabledSites[currentSite.id]) line.textContent = `Paused on ${currentSite.name}`;
+    else if (tabState && tabState.words > 0) line.textContent = `Active on ${currentSite.name} · ${tabState.words} rewritten`;
     else line.textContent = `Active on ${currentSite.name}`;
   }
 
@@ -46,6 +49,11 @@
     settings = { ...settings, ...patch };
     render();
     await store.set(patch);
+    if (tabId != null && currentSite) {
+      await new Promise((res) => setTimeout(res, 150));
+      tabState = await pingState(tabId);
+      render();
+    }
   }
 
   for (const id of ["enabled", "overlay", "rewriteFeed", "rewriteSend"]) {
@@ -93,24 +101,34 @@
     });
   }
 
-  async function injectInto(tabId) {
-    if (!globalThis.chrome || !globalThis.chrome.scripting || tabId == null) return;
-    const ping = await callScripting("executeScript", {
-      target: { tabId },
-      func: () => !!globalThis.__sopankanLoaded,
-    });
-    if (ping && ping[0] && ping[0].result) return;
-    await callScripting("insertCSS", { target: { tabId }, files: ["src/overlay.css"] });
+  function pingState(id) {
+    return callScripting("executeScript", {
+      target: { tabId: id },
+      func: () => globalThis.__sopankanState || null,
+    }).then((res) => (res && res[0] ? res[0].result : null));
+  }
+
+  // Reads the content script's state; injects the scripts first if the tab was
+  // opened before the extension loaded.
+  async function injectInto(id) {
+    if (!globalThis.chrome || !globalThis.chrome.scripting) return null;
+    let state = await pingState(id);
+    if (state) return state;
+    await callScripting("insertCSS", { target: { tabId: id }, files: ["src/overlay.css"] });
     await callScripting("executeScript", {
-      target: { tabId },
+      target: { tabId: id },
       files: ["src/soften.js", "src/config.js", "src/content.js"],
     });
+    await new Promise((res) => setTimeout(res, 180));
+    state = await pingState(id);
+    return state || null;
   }
 
   (async () => {
     settings = await store.get();
     const tab = await activeTab();
     if (tab) {
+      tabId = tab.id;
       let host = null;
       try {
         host = new URL(tab.url).hostname;
@@ -118,7 +136,8 @@
       currentSite = host ? CFG.detect(host) : null;
       if (currentSite) {
         document.querySelector(`#sites .site[data-site="${currentSite.id}"]`)?.classList.add("current");
-        await injectInto(tab.id);
+        render();
+        tabState = await injectInto(tab.id);
       }
     } else if (!globalThis.chrome || !globalThis.chrome.tabs) {
       // Plain-page preview: pretend we are on X so the UI can be checked.

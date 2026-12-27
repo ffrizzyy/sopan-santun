@@ -36,7 +36,7 @@ Click the toolbar icon to open the popup:
 - **Rewrite feed** — rewrites swear words in content you read. Turning it off restores the original text.
 - **Rewrite before sending** — softens drafts when you hit Enter, click the send/post button, or submit the form. A small toast tells you when words were softened.
 - **Sites** — tap a site pill to pause or resume it; a red dot marks the tab you're on.
-- **Already-open tabs** — opening the popup also injects the extension into the current tab if it was open before install/reload, so no refresh is needed.
+- **Already-open tabs** — opening the popup also injects the extension into the current tab if it was open before install/reload, so no refresh is needed. When the tab is active the popup shows a live count, e.g. `Active on X / Twitter · 2 rewritten`.
 
 ## How it works
 
@@ -50,17 +50,17 @@ extension/
 │   └── content.js         settings sync, overlay toggle, feed rewriter, send rewriter, toast
 ├── fonts/                 SopanSans.woff2 + OFL.txt (vendored from ../dist)
 ├── popup/                 popup.html / popup.css / popup.js
-├── icons/                 16 / 32 / 48 / 128 px icons
+├── icons/                 16 / 32 / 48 / 128 px icons + logo-small.svg, built from icons/source/ (Sopan Sans logo pack)
 ├── scripts/
 │   ├── sync.mjs           copy upstream font + soften.js, regenerate overlay.css from config.js
-│   └── make_icons.py      draw the icons with Pillow
+│   └── make_icons.py      resize icons/source/ logo pack PNGs into the toolbar icons (Pillow)
 └── test/
     ├── extension.test.mjs unit tests (node --test)
     └── harness.html       browser test page simulating an X-style feed + composers
 ```
 
 - **Overlay** — the manifest injects `overlay.css` and the scripts into supported sites. `content.js` tags `<html data-sopankan-site="x">` and toggles `html.sopankan-font`. The CSS forces `font-family: "Sopankan"` + `font-feature-settings: "calt" 1` on the site's content selectors and their descendants, so the font's own GSUB rules swap the words. Site chrome (menus, buttons) keeps its original font.
-- **Feed rewrite** — a `TreeWalker` rewrites text nodes inside content containers with `Sopan.soften()`. A `MutationObserver` catches infinite scroll, SPA navigation and framework re-renders; every rewritten node remembers its original text, so turning the toggle off (or disabling the site) restores the DOM exactly.
+- **Feed rewrite** — each content container's text nodes are read together as one string (with line breaks at `<br>` and block boundaries), softened with `Sopan.find()`, then written back per text node. That keeps context words working (`makan babi` stays literal) even when a site splits a tweet across several spans. A `MutationObserver` catches infinite scroll, SPA navigation and framework re-renders; every rewritten node remembers its original text, so turning the toggle off (or disabling the site) restores the DOM exactly.
 - **Send rewrite** — capture-phase listeners (`keydown` Enter, `click` on send buttons, `submit`) run *before* the site's own handlers. The composer text is softened and written back so the site reads the polite version:
   - `textarea`/`input`: native value setter + `InputEvent`
   - `contenteditable` (X, Instagram, WhatsApp, Telegram, YouTube, Facebook, Reddit…): select-all + `document.execCommand("insertText")`, which fires real `beforeinput`/`input` events that Draft.js, Lexical, Quill and ProseMirror pick up.
@@ -85,7 +85,7 @@ node extension/scripts/sync.mjs      # regenerates src/overlay.css from config.j
 ```sh
 node extension/scripts/sync.mjs                    # re-vendor font/soften.js + rebuild overlay.css
 node --test extension/test/extension.test.mjs      # unit tests: model examples, config, manifest, CSS
-python extension/scripts/make_icons.py             # redraw icons (needs Pillow)
+python extension/scripts/make_icons.py             # rebuild toolbar icons from icons/source/ (needs Pillow)
 ```
 
 Browser harness: serve the repo (`python -m http.server 8765`) and open
@@ -102,6 +102,6 @@ Add `?site=reddit` to exercise the Reddit-style `textarea` + form-submit path. T
 
 ## Credits & license
 
-- Font and model: [Sopan Sans](../README.md) by clarsbyte, SIL Open Font License (`fonts/OFL.txt`); letters derived from Inter.
+- Font, model and logo: [Sopan Sans](../README.md) by clarsbyte, SIL Open Font License (`fonts/OFL.txt`; icon sources in `icons/source/`); letters derived from Inter.
 - Idea lineage: Slop Sans.
 - The extension code lives in this fork under the same repository.

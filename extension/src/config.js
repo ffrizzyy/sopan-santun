@@ -11,20 +11,24 @@ globalThis.SOPANKAN_CONFIG = {
       name: "X / Twitter",
       hosts: ["x.com", "twitter.com", "mobile.twitter.com"],
       content: [
+        'article [lang][dir="auto"]',
+        'main [dir="auto"]',
+        '[role="dialog"] [dir="auto"]',
         '[data-testid="tweetText"]',
         '[data-testid="UserDescription"]',
       ],
       composers: [
         'div[role="textbox"][contenteditable="true"]',
         '[data-testid^="tweetTextarea_"][contenteditable="true"]',
-        '[data-testid="dmComposerTextInput"]',
+        "[contenteditable=\"true\"]",
+        "textarea",
       ],
       sendButtons: [
         '[data-testid="tweetButtonInline"]',
         '[data-testid="tweetButton"]',
         '[data-testid="dmComposerSendButton"]',
       ],
-      sendLabels: "post|reply|send|kirim|balas",
+      sendLabels: "post( text)?|post reply|reply|send|kirim|balas",
     },
     instagram: {
       id: "instagram",
