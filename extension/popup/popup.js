@@ -125,6 +125,8 @@
   }
 
   (async () => {
+    const manifest = globalThis.chrome?.runtime?.getManifest?.();
+    if (manifest && manifest.version) $("version").textContent = `v${manifest.version}`;
     settings = await store.get();
     const tab = await activeTab();
     if (tab) {

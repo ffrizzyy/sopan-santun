@@ -33,7 +33,7 @@ No build step, no account, nothing to sign up for. Loading it takes about a minu
 If Chrome says *"Manifest file is missing or unreadable"*, you picked a folder that holds `manifest.json` one level deeper (e.g. the repo root instead of `extension/`) — select the folder with `manifest.json` directly inside.
 
 **Rebuilding the zip**
-`node extension/scripts/pack.mjs` writes `build/sopan-santun-v<version>.zip` — only the runtime files, with `manifest.json` at the root. That is the exact file attached to each GitHub release, ready to share or upload to the Chrome Web Store / Firefox Add-ons. The packed zip passes `npx web-ext lint` with 0 errors and 0 warnings.
+`node extension/scripts/pack.mjs` writes `build/sopan-santun-v<version>.zip` — only the runtime files (plus `LICENSE` and the font's `OFL.txt`), with `manifest.json` at the root. That is the exact file attached to each GitHub release, ready to share or upload to the Chrome Web Store / Firefox Add-ons. The packed zip passes `npx web-ext lint` with 0 errors and 0 warnings. GitHub Actions (`.github/workflows/extension.yml`) runs the tests, the pack and web-ext lint on every push, and pushing a `v*` tag attaches the zip to that release.
 
 ## Using it
 
@@ -51,6 +51,8 @@ Click the toolbar icon to open the popup:
 ```
 extension/
 ├── manifest.json          Chrome + Firefox MV3 manifest (one content script for all sites)
+├── LICENSE                MIT for the extension code (font + logo stay OFL)
+├── PRIVACY.md             privacy policy: no data collected, no network requests
 ├── src/
 │   ├── soften.js          vendored from ../dist/soften.js — the model (soften / find)
 │   ├── config.js          per-site selectors: content, composers, sendButtons, sendLabels
@@ -132,4 +134,5 @@ Add `?site=reddit` to exercise the Reddit-style `textarea` + form-submit path. T
 
 - Font, model and logo: [Sopan Sans](../README.md) by clarsbyte, SIL Open Font License (`fonts/OFL.txt`; icon sources in `icons/source/`); letters derived from Inter.
 - Idea lineage: Slop Sans.
-- The extension code lives in this fork under the same repository.
+- Extension code in this fork: MIT (`LICENSE`); the `@font-face` font file and logo stay OFL.
+- Privacy: nothing is collected, sent or downloaded at runtime — see [PRIVACY.md](PRIVACY.md).

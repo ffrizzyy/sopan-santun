@@ -149,6 +149,7 @@ test("pack.mjs builds a self-contained zip of the runtime files", async () => {
     "icons/logo-small.svg",
     "fonts/SopanSans.woff2",
     "fonts/OFL.txt",
+    "LICENSE",
   ]) {
     assert.ok(names.includes(f), `zip missing ${f}`);
   }
@@ -175,6 +176,14 @@ test("icons come from the logo pack at the manifest sizes", () => {
   }
   assert.ok(read("popup/popup.html").includes('src="../icons/logo-small.svg"'), "popup header shows the logo mark");
   assert.ok(read("test/harness.html").includes('src="../icons/logo-small.svg"'), "harness header shows the logo mark");
+});
+
+test("popup version comes from the manifest", () => {
+  assert.ok(read("popup/popup.html").includes('<span id="version">'), "footer version span needs an id");
+  assert.ok(read("popup/popup.js").includes("runtime?.getManifest"), "popup.js should read the version from the manifest");
+  assert.ok(existsSync(join(EXT, "LICENSE")), "extension code needs a LICENSE");
+  assert.ok(existsSync(join(EXT, "PRIVACY.md")), "privacy policy missing");
+  assert.ok(existsSync(join(EXT, "..", ".github/workflows/extension.yml")), "CI workflow missing");
 });
 
 test("overlay.css has a rule block for each site and the font face", () => {

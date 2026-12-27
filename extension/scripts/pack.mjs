@@ -52,6 +52,7 @@ export function collectFiles(extDir = EXT) {
     for (const css of cs.css || []) addRefs(css, /url\(\s*["']?([^"')]+)["']?\s*\)/g);
   }
   if (existsSync(join(extDir, "fonts/OFL.txt"))) add("fonts/OFL.txt");
+  if (existsSync(join(extDir, "LICENSE"))) add("LICENSE");
 
   return [...seen.keys()].sort().map((name) => ({ name, data: readFileSync(seen.get(name)) }));
 }

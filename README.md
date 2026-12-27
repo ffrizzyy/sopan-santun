@@ -169,7 +169,7 @@ All three toggles live in the toolbar popup, with per-site switches.
 2. **Chrome / Edge / Brave:** open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked** and pick that folder. Pin **Sopan Santun** to the toolbar.
 3. **Firefox (142+):** open `about:debugging#/runtime/this-firefox`, click **Load Temporary Add-on…** and pick the `manifest.json` inside that folder (temporary: Firefox removes it on restart).
 
-No zip needed to work from source: the repo's [`extension/`](extension/README.md) folder *is* the finished extension — load that folder unpacked directly, or run `node extension/scripts/pack.mjs` to rebuild the zip. Tabs that were already open are picked up when you open the popup, so no refresh is needed. See [extension/README.md](extension/README.md) for troubleshooting, architecture and tests.
+No zip needed to work from source: the repo's [`extension/`](extension/README.md) folder *is* the finished extension — load that folder unpacked directly, or run `node extension/scripts/pack.mjs` to rebuild the zip. Tabs that were already open are picked up when you open the popup, so no refresh is needed. See [extension/README.md](extension/README.md) for troubleshooting, architecture and tests. The extension code is MIT-licensed ([extension/LICENSE](extension/LICENSE)); it collects and sends nothing ([extension/PRIVACY.md](extension/PRIVACY.md)).
 
 ## Train
 
