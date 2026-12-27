@@ -82,6 +82,9 @@ test("manifest covers every config host and references existing files", () => {
   const cs = manifest.content_scripts[0];
   assert.equal(manifest.manifest_version, 3);
   assert.equal(manifest.name, "Sopankan");
+  for (const p of ["storage", "activeTab", "scripting"]) {
+    assert.ok(manifest.permissions.includes(p), `missing permission ${p}`);
+  }
 
   for (const host of cfg.list().flatMap((s) => s.hosts)) {
     const pattern = `https://${host}/*`;

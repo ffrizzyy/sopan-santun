@@ -36,6 +36,7 @@ Click the toolbar icon to open the popup:
 - **Rewrite feed** — rewrites swear words in content you read. Turning it off restores the original text.
 - **Rewrite before sending** — softens drafts when you hit Enter, click the send/post button, or submit the form. A small toast tells you when words were softened.
 - **Sites** — tap a site pill to pause or resume it; a red dot marks the tab you're on.
+- **Already-open tabs** — opening the popup also injects the extension into the current tab if it was open before install/reload, so no refresh is needed.
 
 ## How it works
 

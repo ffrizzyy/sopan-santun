@@ -67,34 +67,62 @@
     $("sites").append(pill);
   }
 
-  // Current tab
-  function detectCurrentSite() {
+  // Current tab: detect the site and inject the content scripts if the tab was open before the extension loaded.
+  function activeTab() {
     const tabs = globalThis.chrome && globalThis.chrome.tabs;
-    if (!tabs) {
-      // Plain-page preview: pretend we are on X so the UI can be checked.
-      return Promise.resolve(CFG.detect("x.com"));
-    }
+    if (!tabs) return Promise.resolve(null);
     return new Promise((res) => {
       try {
-        tabs.query({ active: true, currentWindow: true }, (list) => {
-          const url = list && list[0] && list[0].url;
-          if (!url) return res(null);
-          try {
-            res(CFG.detect(new URL(url).hostname));
-          } catch {
-            res(null);
-          }
-        });
+        tabs.query({ active: true, currentWindow: true }, (list) => res((list && list[0]) || null));
       } catch {
         res(null);
       }
     });
   }
 
+  function callScripting(method, details) {
+    return new Promise((res) => {
+      try {
+        globalThis.chrome.scripting[method](details, (value) => {
+          void globalThis.chrome.runtime.lastError;
+          res(value);
+        });
+      } catch {
+        res(undefined);
+      }
+    });
+  }
+
+  async function injectInto(tabId) {
+    if (!globalThis.chrome || !globalThis.chrome.scripting || tabId == null) return;
+    const ping = await callScripting("executeScript", {
+      target: { tabId },
+      func: () => !!globalThis.__sopankanLoaded,
+    });
+    if (ping && ping[0] && ping[0].result) return;
+    await callScripting("insertCSS", { target: { tabId }, files: ["src/overlay.css"] });
+    await callScripting("executeScript", {
+      target: { tabId },
+      files: ["src/soften.js", "src/config.js", "src/content.js"],
+    });
+  }
+
   (async () => {
     settings = await store.get();
-    currentSite = await detectCurrentSite();
-    if (currentSite) {
+    const tab = await activeTab();
+    if (tab) {
+      let host = null;
+      try {
+        host = new URL(tab.url).hostname;
+      } catch {}
+      currentSite = host ? CFG.detect(host) : null;
+      if (currentSite) {
+        document.querySelector(`#sites .site[data-site="${currentSite.id}"]`)?.classList.add("current");
+        await injectInto(tab.id);
+      }
+    } else if (!globalThis.chrome || !globalThis.chrome.tabs) {
+      // Plain-page preview: pretend we are on X so the UI can be checked.
+      currentSite = CFG.detect("x.com");
       document.querySelector(`#sites .site[data-site="${currentSite.id}"]`)?.classList.add("current");
     }
     render();
