@@ -64,6 +64,8 @@ test("config detects every supported site", () => {
   assert.equal(cfg.detect("x.com")?.id, "x");
   assert.equal(cfg.detect("twitter.com")?.id, "x");
   assert.equal(cfg.detect("www.instagram.com")?.id, "instagram");
+  assert.equal(cfg.detect("www.threads.com")?.id, "threads");
+  assert.equal(cfg.detect("threads.net")?.id, "threads");
   assert.equal(cfg.detect("www.tiktok.com")?.id, "tiktok");
   assert.equal(cfg.detect("www.youtube.com")?.id, "youtube");
   assert.equal(cfg.detect("web.whatsapp.com")?.id, "whatsapp");
@@ -93,6 +95,14 @@ test("reddit selectors match the current live DOM", () => {
   assert.ok(reddit.content.includes('shreddit-post [slot="text-body"]'), "post body");
   assert.ok(reddit.content.includes('shreddit-comment [slot="comment"]'), "comment body (t1_<id>-comment-rtjson-content)");
   assert.ok(!reddit.content.includes('shreddit-comment [id^="comment-content"]'), "old comment selector no longer matches");
+});
+
+test("threads selectors match the current live DOM", () => {
+  const threads = cfg.sites.threads;
+  assert.ok(threads.content.includes('[data-pressable-container] span[dir="auto"]'), "post and reply text");
+  assert.ok(threads.composers.some((s) => s.includes('contenteditable="true"')), "composer");
+  assert.ok(new RegExp(`^(${threads.sendLabels})$`, "i").test("Post"));
+  assert.ok(new RegExp(`^(${threads.sendLabels})$`, "i").test("Reply"));
 });
 
 test("manifest covers every config host and references existing files", () => {

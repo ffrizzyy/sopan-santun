@@ -46,6 +46,22 @@ globalThis.SOPAN_SANTUN_CONFIG = {
       sendButtons: [],
       sendLabels: "post|share|send|reply|comment|kirim|balas|bagikan",
     },
+    threads: {
+      id: "threads",
+      name: "Threads",
+      hosts: ["threads.com", "www.threads.com", "threads.net", "www.threads.net"],
+      content: [
+        '[data-pressable-container] span[dir="auto"]',
+        '[role="dialog"] span[dir="auto"]',
+      ],
+      composers: [
+        'div[role="textbox"][contenteditable="true"]',
+        '[contenteditable="true"][data-lexical-editor="true"]',
+        "textarea",
+      ],
+      sendButtons: [],
+      sendLabels: "post|share|send|reply|comment|kirim|balas|bagikan",
+    },
     tiktok: {
       id: "tiktok",
       name: "TikTok",

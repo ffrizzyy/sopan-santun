@@ -10,7 +10,7 @@ Sopan Santun takes the [Sopan Sans](../README.md) font and puts it to work on so
 
 All three use the same model as the font (`dist/soften.js`, English + Indonesian), and run entirely locally in your browser — nothing is sent anywhere.
 
-Supported sites: **X / Twitter, Instagram, TikTok, YouTube, Facebook / Messenger, Reddit, LinkedIn, WhatsApp Web, Telegram Web**.
+Supported sites: **X / Twitter, Instagram, Threads, TikTok, YouTube, Facebook / Messenger, Reddit, LinkedIn, WhatsApp Web, Telegram Web**.
 
 ## Install
 
@@ -95,6 +95,7 @@ Selector status from the last live check (Dec 2026), done while logged out:
 | --- | --- |
 | X / Twitter | verified — tweet text `article [lang][dir="auto"]`, names/bios `main [dir="auto"]` |
 | Instagram | verified — `main [dir="auto"]`, `[role="dialog"] [dir="auto"]`, `article h1` |
+| Threads | verified — posts/replies in `[data-pressable-container]`, text `span[dir="auto"]` (threads.net redirects to threads.com) |
 | TikTok | verified — `[data-e2e="video-desc"]`, comments `[data-e2e="comment-level-1"]` |
 | YouTube | title and description verified; comments did not render logged out, so those selectors are older and unconfirmed |
 | Facebook | verified — `[role="article"] div[dir="auto"]`, `[role="main"] div[dir="auto"]` |
@@ -124,7 +125,7 @@ Add `?site=reddit` to exercise the Reddit-style `textarea` + form-submit path. T
 - **The font model works per line.** Like the font itself, `soften()` reads one line at a time; mood set on an earlier line is lost. This is upstream behaviour of Sopan Sans.
 - **Creative spellings get through** (`anj*ng`, `k0ntol`), and slurs are not in the list — same as upstream.
 - **Rewrite before sending is best-effort per editor.** It relies on the site processing native input events synchronously before its own send handler. If a site ever sends before the swap lands, press Shift+Enter to add a line break, or wait a beat and send again — the capture handlers still pre-soften on the next send.
-- **Usernames and handles are not rewritten**, only content matched by the site's content selectors.
+- **Usernames and handles are not rewritten**, only content matched by the site's content selectors. (On Threads the handle sits inside the post's container, so a handle is treated like post text.)
 - Feed rewriting modifies the DOM; a few sites may re-render a node back to the original text, in which case the observer re-softens it. Turning the toggle off restores originals.
 
 ## Credits & license

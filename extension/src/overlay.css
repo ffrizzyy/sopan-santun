@@ -40,6 +40,21 @@ html.sopan-santun-font[data-sopan-santun-site="instagram"] form textarea * {
   font-variant-ligatures: common-ligatures !important;
 }
 
+html.sopan-santun-font[data-sopan-santun-site="threads"] [data-pressable-container] span[dir="auto"],
+html.sopan-santun-font[data-sopan-santun-site="threads"] [data-pressable-container] span[dir="auto"] *,
+html.sopan-santun-font[data-sopan-santun-site="threads"] [role="dialog"] span[dir="auto"],
+html.sopan-santun-font[data-sopan-santun-site="threads"] [role="dialog"] span[dir="auto"] *,
+html.sopan-santun-font[data-sopan-santun-site="threads"] div[role="textbox"][contenteditable="true"],
+html.sopan-santun-font[data-sopan-santun-site="threads"] div[role="textbox"][contenteditable="true"] *,
+html.sopan-santun-font[data-sopan-santun-site="threads"] [contenteditable="true"][data-lexical-editor="true"],
+html.sopan-santun-font[data-sopan-santun-site="threads"] [contenteditable="true"][data-lexical-editor="true"] *,
+html.sopan-santun-font[data-sopan-santun-site="threads"] textarea,
+html.sopan-santun-font[data-sopan-santun-site="threads"] textarea * {
+  font-family: "Sopan Santun", system-ui, sans-serif !important;
+  font-feature-settings: "calt" 1 !important;
+  font-variant-ligatures: common-ligatures !important;
+}
+
 html.sopan-santun-font[data-sopan-santun-site="tiktok"] [data-e2e="browse-video-desc"],
 html.sopan-santun-font[data-sopan-santun-site="tiktok"] [data-e2e="browse-video-desc"] *,
 html.sopan-santun-font[data-sopan-santun-site="tiktok"] [data-e2e="video-desc"],

@@ -155,7 +155,7 @@ Go easy on `letter-spacing`: the words still change in Chrome, but the squiggle 
 
 ## Extension (Sopan Santun)
 
-The [`extension/`](extension/README.md) folder turns this font into a Chrome/Firefox extension. On X, Instagram, TikTok, YouTube, Facebook, Reddit, LinkedIn, WhatsApp Web and Telegram Web it can:
+The [`extension/`](extension/README.md) folder turns this font into a Chrome/Firefox extension. On X, Instagram, Threads, TikTok, YouTube, Facebook, Reddit, LinkedIn, WhatsApp Web and Telegram Web it can:
 
 - render user content in Sopan Sans (visual only, site UI untouched),
 - actually rewrite swears in posts and comments as you read them, and
