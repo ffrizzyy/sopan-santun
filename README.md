@@ -153,6 +153,16 @@ body { font-family: "Sopan Sans", sans-serif; }
 
 Go easy on `letter-spacing`: the words still change in Chrome, but the squiggle gets small gaps.
 
+## Extension (Sopankan)
+
+The [`extension/`](extension/README.md) folder turns this font into a Chrome/Firefox extension. On X, Instagram, TikTok, YouTube, Facebook, Reddit, LinkedIn, WhatsApp Web and Telegram Web it can:
+
+- render user content in Sopan Sans (visual only, site UI untouched),
+- actually rewrite swears in posts and comments as you read them, and
+- soften your posts, comments and DMs right before they are sent.
+
+All three toggles live in the toolbar popup, with per-site switches. To install, load the `extension/` folder unpacked — see [extension/README.md](extension/README.md) for instructions, architecture and tests.
+
 ## Train
 
 Want your own words? Edit [src/lexicon.py](src/lexicon.py), then:

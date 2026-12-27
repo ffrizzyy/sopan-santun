@@ -1,0 +1,91 @@
+{
+  "manifest_version": 3,
+  "name": "Sopankan",
+  "version": "0.1.0",
+  "description": "A font that stops you from cursing. Renders and rewrites swears into polite words on social media — English and Indonesian.",
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "permissions": ["storage", "activeTab"],
+  "action": {
+    "default_title": "Sopankan",
+    "default_popup": "popup/popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://x.com/*",
+        "https://twitter.com/*",
+        "https://mobile.twitter.com/*",
+        "https://instagram.com/*",
+        "https://www.instagram.com/*",
+        "https://tiktok.com/*",
+        "https://www.tiktok.com/*",
+        "https://youtube.com/*",
+        "https://www.youtube.com/*",
+        "https://m.youtube.com/*",
+        "https://facebook.com/*",
+        "https://www.facebook.com/*",
+        "https://m.facebook.com/*",
+        "https://messenger.com/*",
+        "https://www.messenger.com/*",
+        "https://reddit.com/*",
+        "https://www.reddit.com/*",
+        "https://old.reddit.com/*",
+        "https://new.reddit.com/*",
+        "https://linkedin.com/*",
+        "https://www.linkedin.com/*",
+        "https://web.whatsapp.com/*",
+        "https://web.telegram.org/*"
+      ],
+      "css": ["src/overlay.css"],
+      "js": ["src/soften.js", "src/config.js", "src/content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": ["fonts/SopanSans.woff2"],
+      "matches": [
+        "https://x.com/*",
+        "https://twitter.com/*",
+        "https://mobile.twitter.com/*",
+        "https://instagram.com/*",
+        "https://www.instagram.com/*",
+        "https://tiktok.com/*",
+        "https://www.tiktok.com/*",
+        "https://youtube.com/*",
+        "https://www.youtube.com/*",
+        "https://m.youtube.com/*",
+        "https://facebook.com/*",
+        "https://www.facebook.com/*",
+        "https://m.facebook.com/*",
+        "https://messenger.com/*",
+        "https://www.messenger.com/*",
+        "https://reddit.com/*",
+        "https://www.reddit.com/*",
+        "https://old.reddit.com/*",
+        "https://new.reddit.com/*",
+        "https://linkedin.com/*",
+        "https://www.linkedin.com/*",
+        "https://web.whatsapp.com/*",
+        "https://web.telegram.org/*"
+      ]
+    }
+  ],
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "sopankan@ffrizzyy.dev",
+      "strict_min_version": "115.0"
+    }
+  }
+}

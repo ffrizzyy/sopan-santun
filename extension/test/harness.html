@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sopankan test harness</title>
+<!-- Mirrors how the manifest injects things into a real site: -->
+<link rel="stylesheet" href="../src/overlay.css">
+<style>
+  :root { --paper: #fcf5e6; --ink: #12101a; --soft: #6d685c; --line: #e4d9c0; --red: #c9323a; }
+  * { box-sizing: border-box; }
+  body { margin: 0 auto; max-width: 680px; padding: 28px 20px 80px; background: var(--paper); color: var(--ink); font: 15px/1.5 system-ui, sans-serif; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--soft); margin: 28px 0 8px; }
+  #status { color: var(--soft); margin: 0 0 14px; font-size: 13px; }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 6px 14px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 12px; background: #fffaf0; font-size: 13px; }
+  .toolbar label { display: flex; align-items: center; gap: 5px; cursor: pointer; }
+  article.tweet { background: #fffaf0; border: 1px solid var(--line); border-radius: 14px; padding: 12px 16px; margin-bottom: 10px; }
+  .who { font-weight: 700; font-size: 13px; }
+  .tweet-text { font-size: 17px; margin-top: 2px; }
+  .meta { color: var(--soft); font-size: 12px; margin-top: 4px; }
+  .composer { display: flex; gap: 10px; align-items: flex-end; background: #fffaf0; border: 1px solid var(--line); border-radius: 14px; padding: 12px 16px; }
+  .box { flex: 1; min-height: 44px; outline: none; font-size: 17px; border-bottom: 1px dashed var(--line); }
+  .box:focus { border-bottom-color: var(--ink); }
+  .post-btn, #old-form button { border: 0; background: var(--red); color: #fffaf0; font: 600 14px system-ui, sans-serif; padding: 9px 16px; border-radius: 999px; cursor: pointer; }
+  ul { margin: 8px 0 0; padding-left: 18px; font-size: 14px; }
+  ul li { margin: 2px 0; }
+  #old-form { display: grid; gap: 8px; background: #fffaf0; border: 1px solid var(--line); border-radius: 14px; padding: 12px 16px; }
+  #old-form textarea { width: 100%; border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; font: inherit; resize: vertical; }
+  .note { color: var(--soft); font-size: 12.5px; margin: 6px 0 0; }
+</style>
+</head>
+<body>
+<h1>Sopankan test harness</h1>
+<p id="status">booting…</p>
+
+<div class="toolbar" aria-label="Simulated popup toggles">
+  <label><input type="checkbox" data-setting="enabled" checked> enabled</label>
+  <label><input type="checkbox" data-setting="overlay" checked> overlay</label>
+  <label><input type="checkbox" data-setting="rewriteFeed" checked> rewriteFeed</label>
+  <label><input type="checkbox" data-setting="rewriteSend" checked> rewriteSend</label>
+  <label><input type="checkbox" data-setting="siteDisabled"> site disabled</label>
+</div>
+
+<h2>Feed (X-style selectors)</h2>
+<section class="timeline" id="feed">
+  <article class="tweet">
+    <div class="who">@rude_person</div>
+    <div class="tweet-text" data-testid="tweetText">wkwk ah anjing lu</div>
+    <div class="meta">2:14 PM · 1.2K Views</div>
+  </article>
+  <article class="tweet">
+    <div class="who">@hungry</div>
+    <div class="tweet-text" data-testid="tweetText">lu mau makan babi</div>
+    <div class="meta">2:15 PM · 88 Views</div>
+  </article>
+  <article class="tweet">
+    <div class="who">@angry</div>
+    <div class="tweet-text" data-testid="tweetText">gue marah banget. ah anjing lu</div>
+    <div class="meta">2:16 PM · 40 Views</div>
+  </article>
+  <article class="tweet">
+    <div class="who">@english</div>
+    <div class="tweet-text" data-testid="tweetText">this shit is annoying</div>
+    <div class="meta">2:17 PM · 9 Views</div>
+  </article>
+</section>
+<p class="note">With the overlay on and rewrite off, these show polite words via the font. With rewrite on, the DOM text itself changes (copy the text to check).</p>
+
+<h2>Composer #1 — contenteditable + button (X-style)</h2>
+<section class="composer">
+  <div class="box" role="textbox" contenteditable="true" data-testid="tweetTextarea_0" aria-label="Post text"></div>
+  <button class="post-btn" data-testid="tweetButtonInline" type="button">Post</button>
+</section>
+<ul id="sent" aria-label="Sent posts"></ul>
+<p class="note">Type <code>what the fuck</code>, press the Post button — the sent list should say <strong>what the freak</strong>. Enter in the box also sends.</p>
+
+<h2>Composer #2 — textarea + form submit (Reddit-style)</h2>
+<form id="old-form">
+  <textarea name="text" rows="2" placeholder="old-school comment box"></textarea>
+  <div><button type="submit">Post</button></div>
+</form>
+<ul id="sent-form" aria-label="Sent form comments"></ul>
+<p class="note">Open this page with <code>?site=reddit</code> for this one. Type <code>ah babi</code>, submit — the sent list should say <strong>ah elah</strong>.</p>
+
+<script>
+// ---- Minimal extension API shim (only for this harness) ----
+window.SOPANKAN_SITE_OVERRIDE = new URLSearchParams(location.search).get("site") || "x";
+(() => {
+  const state = { enabled: true, overlay: true, rewriteFeed: true, rewriteSend: true, disabledSites: {} };
+  const listeners = [];
+  window.SOPANKAN_MOCK = {
+    runtime: { getURL: (p) => "../" + p },
+    storage: {
+      sync: {
+        get: (defaults, cb) => setTimeout(() => cb({ ...defaults, ...state }), 0),
+        set: (obj, cb) => { Object.assign(state, obj); cb && cb(); },
+      },
+      onChanged: { addListener: (fn) => listeners.push(fn) },
+    },
+    __state: state,
+    __set(patch) {
+      for (const [k, v] of Object.entries(patch)) {
+        const oldValue = state[k];
+        state[k] = v;
+        for (const fn of listeners) fn({ [k]: { oldValue, newValue: v } }, "sync");
+      }
+    },
+  };
+})();
+document.querySelectorAll("[data-setting]").forEach((box) => {
+  box.addEventListener("change", () => {
+    const key = box.dataset.setting;
+    if (key === "siteDisabled") SOPANKAN_MOCK.__set({ disabledSites: box.checked ? { x: true } : {} });
+    else SOPANKAN_MOCK.__set({ [key]: box.checked });
+  });
+});
+</script>
+
+<!-- Same order as manifest.json content_scripts -->
+<script src="../src/soften.js"></script>
+<script src="../src/config.js"></script>
+<script src="../src/content.js"></script>
+
+<script>
+// ---- Fake X behaviour: send handlers run in the bubble phase, after the extension's capture handlers ----
+const composer = document.querySelector('[data-testid="tweetTextarea_0"]');
+const sent = document.getElementById("sent");
+function sendTweet() {
+  const text = composer.innerText.trim();
+  if (!text) return;
+  const li = document.createElement("li");
+  li.textContent = text;
+  sent.append(li);
+  composer.textContent = "";
+}
+document.querySelector('[data-testid="tweetButtonInline"]').addEventListener("click", sendTweet);
+composer.addEventListener("keydown", (e) => {
+  if (e.key === "Enter" && !e.shiftKey) {
+    e.preventDefault();
+    sendTweet();
+  }
+});
+
+const form = document.getElementById("old-form");
+const sentForm = document.getElementById("sent-form");
+form.addEventListener("submit", (e) => {
+  e.preventDefault();
+  const text = form.elements.text.value;
+  if (!text.trim()) return;
+  const li = document.createElement("li");
+  li.textContent = text;
+  sentForm.append(li);
+  form.elements.text.value = "";
+});
+
+// ---- Status ----
+window.addEventListener("load", () => {
+  document.fonts.ready.then(() => {
+    const tweet = document.querySelector('[data-testid="tweetText"]');
+    const loaded = document.fonts.check('16px "Sopankan"');
+    const applied = getComputedStyle(tweet).fontFamily.includes("Sopankan");
+    document.getElementById("status").textContent =
+      `site: ${document.documentElement.dataset.sopankanSite} · font loaded: ${loaded} · overlay class: ${document.documentElement.classList.contains("sopankan-font")} · font applied: ${applied}`;
+  });
+});
+</script>
+</body>
+</html>

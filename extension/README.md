@@ -1,0 +1,107 @@
+# Sopankan — a polite-words browser extension built on Sopan Sans
+
+Sopankan takes the [Sopan Sans](../README.md) font and puts it to work on social media. It runs in Chrome/Chromium and Firefox, and does three things, each toggleable:
+
+| Feature | What it does | Text changed? |
+| --- | --- | --- |
+| **Sopan font** (overlay) | Renders user-written content on the site in Sopan Sans, so typed swears *look* like polite words (`what the fuck` → `what the freak`, with the red squiggle) | No, visual only |
+| **Rewrite feed** | Actually replaces swears in posts, comments, captions and messages as you read them — copy/paste gives the clean text | Yes (restored when turned off) |
+| **Rewrite before sending** | Softens your post/comment/DM right before it goes out (Enter, send button, form submit), so other people receive the polite version | Yes (the draft) |
+
+All three use the same model as the font (`dist/soften.js`, English + Indonesian), and run entirely locally in your browser — nothing is sent anywhere.
+
+Supported sites: **X / Twitter, Instagram, TikTok, YouTube, Facebook / Messenger, Reddit, LinkedIn, WhatsApp Web, Telegram Web**.
+
+## Install
+
+The extension is unpacked (not on a store) — load the `extension/` folder:
+
+**Chrome / Edge / Brave**
+1. Open `chrome://extensions`
+2. Turn on **Developer mode** (top right)
+3. Click **Load unpacked** and select this `extension/` folder
+4. Pin **Sopankan** to the toolbar and open any supported site
+
+**Firefox**
+1. Open `about:debugging#/runtime/this-firefox`
+2. Click **Load Temporary Add-on…** and choose `extension/manifest.json`
+3. (Temporary add-ons are removed when Firefox restarts; for a persistent install the extension must be signed or loaded via a profile with `xpinstall.signatures.required = false` in Developer Edition)
+
+## Using it
+
+Click the toolbar icon to open the popup:
+
+- **Master switch** — everything on/off.
+- **Sopan font** — the visual font overlay on user content (posts, comments, captions, DMs, chat bubbles and compose boxes — site UI is left alone).
+- **Rewrite feed** — rewrites swear words in content you read. Turning it off restores the original text.
+- **Rewrite before sending** — softens drafts when you hit Enter, click the send/post button, or submit the form. A small toast tells you when words were softened.
+- **Sites** — enable/disable the extension per site.
+- **Try it** — type a sentence in the box (rendered in the font) and see the rewritten text below.
+
+## How it works
+
+```
+extension/
+├── manifest.json          Chrome + Firefox MV3 manifest (one content script for all sites)
+├── src/
+│   ├── soften.js          vendored from ../dist/soften.js — the model (soften / find)
+│   ├── config.js          per-site selectors: content, composers, sendButtons, sendLabels
+│   ├── overlay.css        GENERATED from config.js: @font-face + per-site user-content font rules
+│   └── content.js         settings sync, overlay toggle, feed rewriter, send rewriter, toast
+├── fonts/                 SopanSans.woff2 + OFL.txt (vendored from ../dist)
+├── popup/                 popup.html / popup.css / popup.js
+├── icons/                 16 / 32 / 48 / 128 px icons
+├── scripts/
+│   ├── sync.mjs           copy upstream font + soften.js, regenerate overlay.css from config.js
+│   └── make_icons.py      draw the icons with Pillow
+└── test/
+    ├── extension.test.mjs unit tests (node --test)
+    └── harness.html       browser test page simulating an X-style feed + composers
+```
+
+- **Overlay** — the manifest injects `overlay.css` and the scripts into supported sites. `content.js` tags `<html data-sopankan-site="x">` and toggles `html.sopankan-font`. The CSS forces `font-family: "Sopankan"` + `font-feature-settings: "calt" 1` on the site's content selectors and their descendants, so the font's own GSUB rules swap the words. Site chrome (menus, buttons) keeps its original font.
+- **Feed rewrite** — a `TreeWalker` rewrites text nodes inside content containers with `Sopan.soften()`. A `MutationObserver` catches infinite scroll, SPA navigation and framework re-renders; every rewritten node remembers its original text, so turning the toggle off (or disabling the site) restores the DOM exactly.
+- **Send rewrite** — capture-phase listeners (`keydown` Enter, `click` on send buttons, `submit`) run *before* the site's own handlers. The composer text is softened and written back so the site reads the polite version:
+  - `textarea`/`input`: native value setter + `InputEvent`
+  - `contenteditable` (X, Instagram, WhatsApp, Telegram, YouTube, Facebook, Reddit…): select-all + `document.execCommand("insertText")`, which fires real `beforeinput`/`input` events that Draft.js, Lexical, Quill and ProseMirror pick up.
+
+## Adapting to site changes
+
+Social sites change their DOM. When a selector stops matching, edit `src/config.js` for that site and run:
+
+```sh
+node extension/scripts/sync.mjs      # regenerates src/overlay.css from config.js
+```
+
+`config.js` fields per site:
+
+- `content` — elements holding user-written text (used by the overlay and the feed rewriter)
+- `composers` — editable elements where you type something to send (overlay + send rewriter)
+- `sendButtons` — selectors for send/post/reply buttons (optional; `sendLabels` is the fallback regex matched against `aria-label` / visible text, e.g. `post|reply|send|kirim|balas`)
+- `hosts` — domains the site matches
+
+## Develop & test
+
+```sh
+node extension/scripts/sync.mjs                    # re-vendor font/soften.js + rebuild overlay.css
+node --test extension/test/extension.test.mjs      # unit tests: model examples, config, manifest, CSS
+python extension/scripts/make_icons.py             # redraw icons (needs Pillow)
+```
+
+Browser harness: serve the repo (`python -m http.server 8765`) and open
+`http://127.0.0.1:8765/extension/test/harness.html` (X-style feed + composers).
+Add `?site=reddit` to exercise the Reddit-style `textarea` + form-submit path. The harness shims `chrome.storage`/`runtime` and the page's own send handlers run in the bubble phase, so capture-phase softening is exercised for real. `extension/popup/popup.html` can also be opened directly as a plain page (falls back to `localStorage`).
+
+## Good to know
+
+- **The font model works per line.** Like the font itself, `soften()` reads one line at a time; mood set on an earlier line is lost. This is upstream behaviour of Sopan Sans.
+- **Creative spellings get through** (`anj*ng`, `k0ntol`), and slurs are not in the list — same as upstream.
+- **Rewrite before sending is best-effort per editor.** It relies on the site processing native input events synchronously before its own send handler. If a site ever sends before the swap lands, press Shift+Enter to add a line break, or wait a beat and send again — the capture handlers still pre-soften on the next send.
+- **Usernames and handles are not rewritten**, only content matched by the site's content selectors.
+- Feed rewriting modifies the DOM; a few sites may re-render a node back to the original text, in which case the observer re-softens it. Turning the toggle off restores originals.
+
+## Credits & license
+
+- Font and model: [Sopan Sans](../README.md) by clarsbyte, SIL Open Font License (`fonts/OFL.txt`); letters derived from Inter.
+- Idea lineage: Slop Sans.
+- The extension code lives in this fork under the same repository.
