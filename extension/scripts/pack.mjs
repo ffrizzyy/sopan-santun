@@ -126,7 +126,7 @@ export function buildZip(files, now = new Date()) {
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
   const manifest = JSON.parse(readFileSync(join(EXT, "manifest.json"), "utf8"));
   const outArg = process.argv.indexOf("--out");
-  const out = outArg > 0 ? resolve(process.argv[outArg + 1]) : join(ROOT, "build", `sopankan-v${manifest.version}.zip`);
+  const out = outArg > 0 ? resolve(process.argv[outArg + 1]) : join(ROOT, "build", `sopan-santun-v${manifest.version}.zip`);
   const files = collectFiles();
   const zip = buildZip(files);
   mkdirSync(dirname(out), { recursive: true });

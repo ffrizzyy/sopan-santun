@@ -17,7 +17,7 @@ function loadConfig() {
   const sandbox = {};
   sandbox.globalThis = sandbox;
   vm.runInNewContext(read("src/config.js"), sandbox);
-  return sandbox.SOPANKAN_CONFIG;
+  return sandbox.SOPAN_SANTUN_CONFIG;
 }
 
 const cfg = loadConfig();
@@ -98,7 +98,7 @@ test("reddit selectors match the current live DOM", () => {
 test("manifest covers every config host and references existing files", () => {
   const cs = manifest.content_scripts[0];
   assert.equal(manifest.manifest_version, 3);
-  assert.equal(manifest.name, "Sopankan");
+  assert.equal(manifest.name, "Sopan Santun");
   for (const p of ["storage", "activeTab", "scripting"]) {
     assert.ok(manifest.permissions.includes(p), `missing permission ${p}`);
   }
@@ -172,8 +172,8 @@ test("overlay.css has a rule block for each site and the font face", () => {
   assert.match(css, /@font-face\s*\{[^}]*SopanSans\.woff2/);
   assert.match(css, /font-feature-settings:\s*"calt"\s*1/);
   for (const site of cfg.list()) {
-    assert.ok(css.includes(`html.sopankan-font[data-sopankan-site="${site.id}"] ${site.content[0]}`), `${site.id}: first content selector missing from overlay.css`);
-    assert.ok(css.includes(`html.sopankan-font[data-sopankan-site="${site.id}"] ${site.composers[0]}`), `${site.id}: first composer selector missing from overlay.css`);
+    assert.ok(css.includes(`html.sopan-santun-font[data-sopan-santun-site="${site.id}"] ${site.content[0]}`), `${site.id}: first content selector missing from overlay.css`);
+    assert.ok(css.includes(`html.sopan-santun-font[data-sopan-santun-site="${site.id}"] ${site.composers[0]}`), `${site.id}: first composer selector missing from overlay.css`);
   }
 });
 

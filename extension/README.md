@@ -1,6 +1,6 @@
-# Sopankan — a polite-words browser extension built on Sopan Sans
+# Sopan Santun — a polite-words browser extension built on Sopan Sans
 
-Sopankan takes the [Sopan Sans](../README.md) font and puts it to work on social media. It runs in Chrome/Chromium and Firefox, and does three things, each toggleable:
+Sopan Santun takes the [Sopan Sans](../README.md) font and puts it to work on social media. It runs in Chrome/Chromium and Firefox, and does three things, each toggleable:
 
 | Feature | What it does | Text changed? |
 | --- | --- | --- |
@@ -16,14 +16,14 @@ Supported sites: **X / Twitter, Instagram, TikTok, YouTube, Facebook / Messenger
 
 No build step, no account, nothing to sign up for. Loading it takes about a minute.
 
-1. Download the [latest release zip](https://github.com/ffrizzyy/sopankan/releases/latest) and unzip it — you get a folder with `manifest.json` directly inside. (Or just use this repo's `extension/` folder; it is the same thing.)
+1. Download the [latest release zip](https://github.com/ffrizzyy/sopan-santun/releases/latest) and unzip it — you get a folder with `manifest.json` directly inside. (Or just use this repo's `extension/` folder; it is the same thing.)
 2. Pick your browser:
 
 **Chrome / Edge / Brave**
 1. Open `chrome://extensions` (or `edge://extensions`)
 2. Turn on **Developer mode** (top right)
 3. Click **Load unpacked** and select the unzipped folder — the one that has `manifest.json` directly inside it (in the repo, that is the `extension/` folder, not the repo root)
-4. Pin **Sopankan** to the toolbar and open any supported site
+4. Pin **Sopan Santun** to the toolbar and open any supported site
 
 **Firefox** (Firefox 142 or newer)
 1. Open `about:debugging#/runtime/this-firefox`
@@ -33,7 +33,7 @@ No build step, no account, nothing to sign up for. Loading it takes about a minu
 If Chrome says *"Manifest file is missing or unreadable"*, you picked a folder that holds `manifest.json` one level deeper (e.g. the repo root instead of `extension/`) — select the folder with `manifest.json` directly inside.
 
 **Rebuilding the zip**
-`node extension/scripts/pack.mjs` writes `build/sopankan-v<version>.zip` — only the runtime files, with `manifest.json` at the root. That is the exact file attached to each GitHub release, ready to share or upload to the Chrome Web Store / Firefox Add-ons. The packed zip passes `npx web-ext lint` with 0 errors and 0 warnings.
+`node extension/scripts/pack.mjs` writes `build/sopan-santun-v<version>.zip` — only the runtime files, with `manifest.json` at the root. That is the exact file attached to each GitHub release, ready to share or upload to the Chrome Web Store / Firefox Add-ons. The packed zip passes `npx web-ext lint` with 0 errors and 0 warnings.
 
 ## Using it
 
@@ -61,14 +61,14 @@ extension/
 ├── icons/                 16 / 32 / 48 / 128 px icons + logo-small.svg, built from icons/source/ (Sopan Sans logo pack)
 ├── scripts/
 │   ├── sync.mjs           copy upstream font + soften.js, regenerate overlay.css from config.js
-│   ├── pack.mjs           build/sopankan-v<version>.zip: runtime files only, manifest at the zip root
+│   ├── pack.mjs           build/sopan-santun-v<version>.zip: runtime files only, manifest at the zip root
 │   └── make_icons.py      resize icons/source/ logo pack PNGs into the toolbar icons (Pillow)
 └── test/
     ├── extension.test.mjs unit tests (node --test)
     └── harness.html       browser test page simulating an X-style feed + composers
 ```
 
-- **Overlay** — the manifest injects `overlay.css` and the scripts into supported sites. `content.js` tags `<html data-sopankan-site="x">` and toggles `html.sopankan-font`. The CSS forces `font-family: "Sopankan"` + `font-feature-settings: "calt" 1` on the site's content selectors and their descendants, so the font's own GSUB rules swap the words. Site chrome (menus, buttons) keeps its original font.
+- **Overlay** — the manifest injects `overlay.css` and the scripts into supported sites. `content.js` tags `<html data-sopan-santun-site="x">` and toggles `html.sopan-santun-font`. The CSS forces `font-family: "Sopan Santun"` + `font-feature-settings: "calt" 1` on the site's content selectors and their descendants, so the font's own GSUB rules swap the words. Site chrome (menus, buttons) keeps its original font.
 - **Feed rewrite** — each content container's text nodes are read together as one string (with line breaks at `<br>` and block boundaries), softened with `Sopan.find()`, then written back per text node. That keeps context words working (`makan babi` stays literal) even when a site splits a tweet across several spans. A `MutationObserver` catches infinite scroll, SPA navigation and framework re-renders; every rewritten node remembers its original text, so turning the toggle off (or disabling the site) restores the DOM exactly.
 - **Send rewrite** — capture-phase listeners (`keydown` Enter, `click` on send buttons, `submit`) run *before* the site's own handlers. The composer text is softened and written back so the site reads the polite version:
   - `textarea`/`input`: native value setter + `InputEvent`
@@ -110,7 +110,7 @@ Logged-out pages rarely show composers, so those selectors are best-effort acros
 ```sh
 node extension/scripts/sync.mjs                    # re-vendor font/soften.js + rebuild overlay.css
 node --test extension/test/extension.test.mjs      # unit tests: model examples, config, manifest, pack, CSS
-node extension/scripts/pack.mjs                    # build build/sopankan-v<version>.zip (share / store upload)
+node extension/scripts/pack.mjs                    # build build/sopan-santun-v<version>.zip (share / store upload)
 npx web-ext lint --source-dir extension --ignore-files "test/**"   # Firefox add-on validation (0 errors, 0 warnings)
 python extension/scripts/make_icons.py             # rebuild toolbar icons from icons/source/ (needs Pillow)
 ```

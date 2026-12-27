@@ -1,6 +1,6 @@
 (() => {
   "use strict";
-  const CFG = globalThis.SOPANKAN_CONFIG;
+  const CFG = globalThis.SOPAN_SANTUN_CONFIG;
   const DEFAULTS = { enabled: true, overlay: true, rewriteFeed: true, rewriteSend: true, disabledSites: {} };
 
   // chrome.storage works in both Chrome and Firefox (callback style).
@@ -13,7 +13,7 @@
         set: (obj) => new Promise((res) => area.set(obj, res)),
       };
     }
-    const KEY = "sopankan-preview";
+    const KEY = "sopan-santun-preview";
     const read = () => JSON.parse(localStorage.getItem(KEY) || "{}");
     return {
       get: async () => ({ ...DEFAULTS, ...read() }),
@@ -104,7 +104,7 @@
   function pingState(id) {
     return callScripting("executeScript", {
       target: { tabId: id },
-      func: () => globalThis.__sopankanState || null,
+      func: () => globalThis.__sopanSantunState || null,
     }).then((res) => (res && res[0] ? res[0].result : null));
   }
 

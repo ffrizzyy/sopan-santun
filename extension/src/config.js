@@ -1,9 +1,9 @@
-// Per-site selectors for Sopankan. Shared by the content script and the popup.
+// Per-site selectors for Sopan Santun. Shared by the content script and the popup.
 // content    – elements that hold user-written text (posts, comments, captions, messages)
 // composers  – editable elements where the user writes text to send
 // sendButtons– buttons that submit a composer (best effort; labels are a fallback)
 // sendLabels – regex (source) for send-ish button labels, matched against aria-label and text
-globalThis.SOPANKAN_CONFIG = {
+globalThis.SOPAN_SANTUN_CONFIG = {
   version: 1,
   sites: {
     x: {
@@ -200,8 +200,8 @@ globalThis.SOPANKAN_CONFIG = {
 
   // Returns the site entry (with id) for a hostname, or null.
   detect(hostname) {
-    if (globalThis.SOPANKAN_SITE_OVERRIDE) {
-      const forced = this.sites[globalThis.SOPANKAN_SITE_OVERRIDE];
+    if (globalThis.SOPAN_SANTUN_SITE_OVERRIDE) {
+      const forced = this.sites[globalThis.SOPAN_SANTUN_SITE_OVERRIDE];
       if (forced) return forced;
     }
     const host = String(hostname || "").toLowerCase();

@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
-  "name": "Sopankan",
-  "version": "0.1.0",
+  "name": "Sopan Santun",
+  "version": "0.2.0",
   "description": "A font that stops you from cursing. Renders and rewrites swears into polite words on social media — English and Indonesian.",
   "icons": {
     "16": "icons/icon16.png",
@@ -11,7 +11,7 @@
   },
   "permissions": ["storage", "activeTab", "scripting"],
   "action": {
-    "default_title": "Sopankan",
+    "default_title": "Sopan Santun",
     "default_popup": "popup/popup.html",
     "default_icon": {
       "16": "icons/icon16.png",
@@ -84,7 +84,7 @@
   ],
   "browser_specific_settings": {
     "gecko": {
-      "id": "sopankan@ffrizzyy.dev",
+      "id": "sopan-santun@ffrizzyy.dev",
       "strict_min_version": "142.0",
       "data_collection_permissions": { "required": ["none"] }
     }

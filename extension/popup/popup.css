@@ -1,4 +1,4 @@
-@font-face { font-family: "Sopankan"; src: url("../fonts/SopanSans.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "Sopan Santun"; src: url("../fonts/SopanSans.woff2") format("woff2"); font-display: swap; }
 
 :root { --paper: #fcf5e6; --ink: #12101a; --soft: #6d685c; --line: #e4d9c0; --red: #c9323a; --pick: #bfdcf9; }
 * { box-sizing: border-box; margin: 0; }
@@ -23,7 +23,7 @@ h2 { font-size: 12.5px; font-weight: 400; color: var(--soft); }
 .muted { color: var(--soft); font-size: 12px; }
 
 .stage {
-  font: 26px/1.4 "Sopankan", system-ui, sans-serif;
+  font: 26px/1.4 "Sopan Santun", system-ui, sans-serif;
   font-feature-settings: "calt" 1;
   letter-spacing: normal;
   text-align: center;

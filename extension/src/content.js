@@ -1,14 +1,14 @@
-// Sopankan content script.
+// Sopan Santun content script.
 // 1. Font overlay: Sopan Sans renders swears inside user content as polite words (visual only).
 // 2. Feed rewrite: actually rewrites swears in posts/comments into polite words (restorable).
 // 3. Send rewrite: softens the text of a post/comment/DM right before it is sent.
 (() => {
   "use strict";
-  if (globalThis.__sopankanLoaded) return;
-  globalThis.__sopankanLoaded = true;
+  if (globalThis.__sopanSantunLoaded) return;
+  globalThis.__sopanSantunLoaded = true;
 
-  const CFG = globalThis.SOPANKAN_CONFIG;
-  const ext = globalThis.SOPANKAN_MOCK || (globalThis.chrome && globalThis.chrome.storage ? globalThis.chrome : globalThis.browser);
+  const CFG = globalThis.SOPAN_SANTUN_CONFIG;
+  const ext = globalThis.SOPAN_SANTUN_MOCK || (globalThis.chrome && globalThis.chrome.storage ? globalThis.chrome : globalThis.browser);
   if (!CFG || !ext || typeof Sopan === "undefined" || !document.documentElement) return;
 
   const SITE = CFG.detect(location.hostname);
@@ -19,9 +19,9 @@
   const SEND_SEL = SITE.sendButtons.join(",");
   const CLICK_BTN_SEL = [...SITE.sendButtons, "button", '[role="button"]'].join(",");
   const SEND_LABEL = new RegExp(`^(${SITE.sendLabels})$`, "i");
-  const SKIP_SEL = 'script,style,noscript,textarea,select,option,[contenteditable="true"],[data-sopankan-ignore]';
+  const SKIP_SEL = 'script,style,noscript,textarea,select,option,[contenteditable="true"],[data-sopan-santun-ignore]';
   const ROOT = document.documentElement;
-  ROOT.dataset.sopankanSite = SITE.id;
+  ROOT.dataset.sopanSantunSite = SITE.id;
 
   const DEFAULTS = { enabled: true, overlay: true, rewriteFeed: true, rewriteSend: true, disabledSites: {} };
   let settings = { ...DEFAULTS, disabledSites: {} };
@@ -31,7 +31,7 @@
   // ---------- 1. Font overlay ----------
 
   function applyOverlay() {
-    ROOT.classList.toggle("sopankan-font", isActive() && !!settings.overlay);
+    ROOT.classList.toggle("sopan-santun-font", isActive() && !!settings.overlay);
   }
 
   // ---------- 2. Feed rewrite ----------
@@ -47,7 +47,7 @@
   function syncState() {
     let words = 0;
     for (const rec of feed.records.values()) words += rec.count || 0;
-    globalThis.__sopankanState = {
+    globalThis.__sopanSantunState = {
       loaded: true,
       active: isActive(),
       rewriteFeed: !!settings.rewriteFeed,
@@ -176,7 +176,7 @@
         for (const n of m.addedNodes) {
           if (n.nodeType === 3) {
             if (n.parentElement && n.parentElement.closest(CONTENT_SEL)) feed.dirty.add(n);
-          } else if (n.nodeType === 1 && !n.hasAttribute("data-sopankan-ignore")) {
+          } else if (n.nodeType === 1 && !n.hasAttribute("data-sopan-santun-ignore")) {
             feed.dirty.add(n);
           }
         }
@@ -293,7 +293,7 @@
     after += before.slice(last);
     if (after === before) return false;
     setComposerText(el, after);
-    toast(`Sopankan softened ${hits.length} word${hits.length > 1 ? "s" : ""}`);
+    toast(`Sopan Santun softened ${hits.length} word${hits.length > 1 ? "s" : ""}`);
     return true;
   }
 
@@ -389,8 +389,8 @@
   function toast(message) {
     if (!toastHost) {
       toastHost = document.createElement("div");
-      toastHost.id = "sopankan-toast-host";
-      toastHost.setAttribute("data-sopankan-ignore", "");
+      toastHost.id = "sopan-santun-toast-host";
+      toastHost.setAttribute("data-sopan-santun-ignore", "");
       toastHost.style.cssText =
         "position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:2147483647;pointer-events:none;";
       const shadow = toastHost.attachShadow({ mode: "open" });
