@@ -9,36 +9,26 @@
 <body>
 <main>
   <header>
-    <div class="brand">
-      <img src="../icons/icon48.png" alt="" width="30" height="30">
-      <div>
-        <h1>Sopankan</h1>
-        <p id="site-line" class="muted">Checking this page…</p>
-      </div>
+    <div>
+      <h1>Sopankan</h1>
+      <p id="site-line" class="muted">Checking this page…</p>
     </div>
     <input type="checkbox" id="enabled" class="toggle" role="switch" aria-label="Enable Sopankan" title="Enable Sopankan">
   </header>
 
+  <p class="stage" aria-hidden="true">kok gitu anjir</p>
+
   <section id="controls">
     <label class="row">
-      <span>
-        <strong>Sopan font</strong>
-        <span class="hint">Shows polite words in the font. The text stays the same.</span>
-      </span>
+      <span>Sopan font</span>
       <input type="checkbox" id="overlay" class="toggle" role="switch">
     </label>
     <label class="row">
-      <span>
-        <strong>Rewrite feed</strong>
-        <span class="hint">Replaces swears in posts and comments as you read.</span>
-      </span>
+      <span>Rewrite feed</span>
       <input type="checkbox" id="rewriteFeed" class="toggle" role="switch">
     </label>
     <label class="row">
-      <span>
-        <strong>Rewrite before sending</strong>
-        <span class="hint">Softens posts, comments and DMs right before they go out.</span>
-      </span>
+      <span>Rewrite on send</span>
       <input type="checkbox" id="rewriteSend" class="toggle" role="switch">
     </label>
   </section>
@@ -48,19 +38,12 @@
     <div id="sites"></div>
   </section>
 
-  <section>
-    <h2>Try it</h2>
-    <textarea id="try" rows="2" placeholder="kok gitu anjir" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Try Sopankan"></textarea>
-    <p id="try-meta" class="muted" aria-live="polite"></p>
-  </section>
-
   <footer>
-    <span>Font: Sopan Sans by clarsbyte (SIL OFL)</span>
+    <span>Sopan Sans by clarsbyte · OFL</span>
     <span>v0.1.0</span>
   </footer>
 </main>
 <script src="../src/config.js"></script>
-<script src="../src/soften.js"></script>
 <script src="popup.js"></script>
 </body>
 </html>

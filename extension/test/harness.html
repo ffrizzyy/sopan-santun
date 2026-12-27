@@ -3,85 +3,105 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sopankan test harness</title>
+<title>Sopankan</title>
 <!-- Mirrors how the manifest injects things into a real site: -->
 <link rel="stylesheet" href="../src/overlay.css">
 <style>
-  :root { --paper: #fcf5e6; --ink: #12101a; --soft: #6d685c; --line: #e4d9c0; --red: #c9323a; }
+  :root { --paper: #fcf5e6; --ink: #12101a; --soft: #6d685c; --line: #e4d9c0; --red: #c9323a; --pick: #bfdcf9; }
   * { box-sizing: border-box; }
-  body { margin: 0 auto; max-width: 680px; padding: 28px 20px 80px; background: var(--paper); color: var(--ink); font: 15px/1.5 system-ui, sans-serif; }
-  h1 { font-size: 22px; margin: 0 0 4px; }
-  h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--soft); margin: 28px 0 8px; }
-  #status { color: var(--soft); margin: 0 0 14px; font-size: 13px; }
-  .toolbar { display: flex; flex-wrap: wrap; gap: 6px 14px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 12px; background: #fffaf0; font-size: 13px; }
-  .toolbar label { display: flex; align-items: center; gap: 5px; cursor: pointer; }
-  article.tweet { background: #fffaf0; border: 1px solid var(--line); border-radius: 14px; padding: 12px 16px; margin-bottom: 10px; }
-  .who { font-weight: 700; font-size: 13px; }
-  .tweet-text { font-size: 17px; margin-top: 2px; }
-  .meta { color: var(--soft); font-size: 12px; margin-top: 4px; }
-  .composer { display: flex; gap: 10px; align-items: flex-end; background: #fffaf0; border: 1px solid var(--line); border-radius: 14px; padding: 12px 16px; }
-  .box { flex: 1; min-height: 44px; outline: none; font-size: 17px; border-bottom: 1px dashed var(--line); }
+  ::selection { background: var(--pick); }
+  body { margin: 0 auto; max-width: 640px; padding: 24px 24px 80px; background: var(--paper); color: var(--ink); font: 17px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; -webkit-font-smoothing: antialiased; }
+  h1 { font-size: 17px; font-weight: 400; line-height: 1.3; }
+  h2 { font-size: 17px; font-weight: 400; margin: 48px 0 0; }
+  h2 .soft { color: var(--soft); font-size: 13px; margin-left: 6px; }
+  #status { color: var(--soft); font-size: 12px; margin: 2px 0 0; }
+
+  .toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+  .toolbar label { display: inline-flex; align-items: center; gap: 8px; min-height: 34px; padding: 0 12px 0 10px; border: 1px solid var(--line); border-radius: 999px; color: var(--soft); font-size: 13px; cursor: pointer; user-select: none; transition: border-color .15s ease, color .15s ease; }
+  .toolbar label:hover { border-color: var(--ink); color: var(--ink); }
+  .toolbar label:has(input:checked) { border-color: var(--ink); color: var(--ink); }
+  .toolbar input { appearance: none; -webkit-appearance: none; flex: none; width: 26px; height: 15px; margin: 0; border: 1px solid var(--line); border-radius: 999px; background: transparent; position: relative; cursor: pointer; transition: background .15s ease, border-color .15s ease; }
+  .toolbar input::after { content: ""; position: absolute; top: 2px; left: 2px; width: 9px; height: 9px; border-radius: 50%; background: #b9af99; transition: transform .15s ease, background .15s ease; }
+  .toolbar input:checked { background: var(--ink); border-color: var(--ink); }
+  .toolbar input:checked::after { transform: translateX(11px); background: var(--paper); }
+  .toolbar input:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+  #feed { margin-top: 8px; border-top: 1px solid var(--line); }
+  article.tweet { padding: 14px 0; border-bottom: 1px solid var(--line); }
+  .who { color: var(--soft); font-size: 13px; }
+  .tweet-text { font-size: 20px; line-height: 1.45; margin-top: 2px; }
+  .meta { color: var(--soft); font-size: 12px; margin-top: 2px; }
+
+  .composer { display: flex; align-items: flex-end; gap: 12px; margin-top: 8px; padding: 14px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .box { flex: 1; min-height: 44px; outline: none; font-size: 20px; line-height: 1.45; border-bottom: 1px solid var(--line); padding-bottom: 2px; }
   .box:focus { border-bottom-color: var(--ink); }
-  .post-btn, #old-form button { border: 0; background: var(--red); color: #fffaf0; font: 600 14px system-ui, sans-serif; padding: 9px 16px; border-radius: 999px; cursor: pointer; }
-  ul { margin: 8px 0 0; padding-left: 18px; font-size: 14px; }
-  ul li { margin: 2px 0; }
-  #old-form { display: grid; gap: 8px; background: #fffaf0; border: 1px solid var(--line); border-radius: 14px; padding: 12px 16px; }
-  #old-form textarea { width: 100%; border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; font: inherit; resize: vertical; }
-  .note { color: var(--soft); font-size: 12.5px; margin: 6px 0 0; }
+  .box:empty::before { content: attr(data-placeholder); color: #b9af99; pointer-events: none; }
+  .post-btn, #old-form button { font: inherit; font-size: 14px; color: var(--ink); background: none; border: 1px solid var(--line); border-radius: 999px; min-height: 38px; padding: 0 16px; cursor: pointer; }
+  .post-btn:hover, #old-form button:hover { border-color: var(--ink); }
+  .post-btn:focus-visible, #old-form button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+  ul { list-style: none; margin: 0; padding: 0; }
+  ul:empty { display: none; }
+  ul li { padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 17px; }
+
+  #old-form { display: grid; gap: 10px; margin-top: 8px; padding: 14px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  #old-form textarea { width: 100%; border: 0; border-bottom: 1px solid var(--line); background: none; padding: 4px 0 6px; color: inherit; font: 20px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; resize: none; outline: none; }
+  #old-form textarea::placeholder { color: #b9af99; opacity: 1; }
+  #old-form textarea:focus { border-bottom-color: var(--ink); }
+  #old-form .actions { display: flex; justify-content: flex-end; }
+
+  @media (max-width: 560px) { body { padding: 18px 18px 56px; } }
 </style>
 </head>
 <body>
-<h1>Sopankan test harness</h1>
+<h1>Sopankan</h1>
 <p id="status">booting…</p>
 
-<div class="toolbar" aria-label="Simulated popup toggles">
-  <label><input type="checkbox" data-setting="enabled" checked> enabled</label>
-  <label><input type="checkbox" data-setting="overlay" checked> overlay</label>
-  <label><input type="checkbox" data-setting="rewriteFeed" checked> rewriteFeed</label>
-  <label><input type="checkbox" data-setting="rewriteSend" checked> rewriteSend</label>
-  <label><input type="checkbox" data-setting="siteDisabled"> site disabled</label>
+<div class="toolbar" aria-label="Simulated popup settings">
+  <label><input type="checkbox" data-setting="enabled" checked><span>On</span></label>
+  <label><input type="checkbox" data-setting="overlay" checked><span>Sopan font</span></label>
+  <label><input type="checkbox" data-setting="rewriteFeed" checked><span>Rewrite feed</span></label>
+  <label><input type="checkbox" data-setting="rewriteSend" checked><span>Rewrite on send</span></label>
+  <label><input type="checkbox" data-setting="siteDisabled"><span>Pause site</span></label>
 </div>
 
-<h2>Feed (X-style selectors)</h2>
+<h2>Feed</h2>
 <section class="timeline" id="feed">
   <article class="tweet">
     <div class="who">@rude_person</div>
     <div class="tweet-text" data-testid="tweetText">wkwk ah anjing lu</div>
-    <div class="meta">2:14 PM · 1.2K Views</div>
+    <div class="meta">2:14 PM · 1.2K views</div>
   </article>
   <article class="tweet">
     <div class="who">@hungry</div>
     <div class="tweet-text" data-testid="tweetText">lu mau makan babi</div>
-    <div class="meta">2:15 PM · 88 Views</div>
+    <div class="meta">2:15 PM · 88 views</div>
   </article>
   <article class="tweet">
     <div class="who">@angry</div>
     <div class="tweet-text" data-testid="tweetText">gue marah banget. ah anjing lu</div>
-    <div class="meta">2:16 PM · 40 Views</div>
+    <div class="meta">2:16 PM · 40 views</div>
   </article>
   <article class="tweet">
     <div class="who">@english</div>
     <div class="tweet-text" data-testid="tweetText">this shit is annoying</div>
-    <div class="meta">2:17 PM · 9 Views</div>
+    <div class="meta">2:17 PM · 9 views</div>
   </article>
 </section>
-<p class="note">With the overlay on and rewrite off, these show polite words via the font. With rewrite on, the DOM text itself changes (copy the text to check).</p>
 
-<h2>Composer #1 — contenteditable + button (X-style)</h2>
+<h2>Composer</h2>
 <section class="composer">
-  <div class="box" role="textbox" contenteditable="true" data-testid="tweetTextarea_0" aria-label="Post text"></div>
+  <div class="box" role="textbox" contenteditable="true" data-testid="tweetTextarea_0" data-placeholder="what the fuck" aria-label="Post text"></div>
   <button class="post-btn" data-testid="tweetButtonInline" type="button">Post</button>
 </section>
 <ul id="sent" aria-label="Sent posts"></ul>
-<p class="note">Type <code>what the fuck</code>, press the Post button — the sent list should say <strong>what the freak</strong>. Enter in the box also sends.</p>
 
-<h2>Composer #2 — textarea + form submit (Reddit-style)</h2>
+<h2>Comment form <span class="soft">?site=reddit</span></h2>
 <form id="old-form">
-  <textarea name="text" rows="2" placeholder="old-school comment box"></textarea>
-  <div><button type="submit">Post</button></div>
+  <textarea name="text" rows="1" placeholder="ah babi" spellcheck="false"></textarea>
+  <div class="actions"><button type="submit">Post</button></div>
 </form>
 <ul id="sent-form" aria-label="Sent form comments"></ul>
-<p class="note">Open this page with <code>?site=reddit</code> for this one. Type <code>ah babi</code>, submit — the sent list should say <strong>ah elah</strong>.</p>
 
 <script>
 // ---- Minimal extension API shim (only for this harness) ----

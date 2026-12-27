@@ -35,8 +35,7 @@ Click the toolbar icon to open the popup:
 - **Sopan font** — the visual font overlay on user content (posts, comments, captions, DMs, chat bubbles and compose boxes — site UI is left alone).
 - **Rewrite feed** — rewrites swear words in content you read. Turning it off restores the original text.
 - **Rewrite before sending** — softens drafts when you hit Enter, click the send/post button, or submit the form. A small toast tells you when words were softened.
-- **Sites** — enable/disable the extension per site.
-- **Try it** — type a sentence in the box (rendered in the font) and see the rewritten text below.
+- **Sites** — tap a site pill to pause or resume it; a red dot marks the tab you're on.
 
 ## How it works
 
